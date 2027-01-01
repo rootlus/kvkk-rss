@@ -1,5 +1,8 @@
 """Parse the observed KVKK news cards; stop on unexpected source changes."""
 import logging
+import os
+from pathlib import Path
+import ssl
 import time
 from urllib.parse import parse_qs, urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
@@ -69,6 +72,10 @@ class Scraper:
         self.user_agent = user_agent
         self.session = session or requests.Session()
         self.session.headers.update({"User-Agent": user_agent})
+        if not os.environ.get("REQUESTS_CA_BUNDLE") and not os.environ.get("CURL_CA_BUNDLE"):
+            ca_file = ssl.get_default_verify_paths().cafile
+            if ca_file and Path(ca_file).is_file():
+                self.session.verify = ca_file
         retry = Retry(total=2, backoff_factor=1, status_forcelist=[500, 502, 503, 504],
                       allowed_methods=["GET"], respect_retry_after_header=False)
         self.session.mount("https://", HTTPAdapter(max_retries=retry))

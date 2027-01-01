@@ -100,6 +100,13 @@ def test_retry_policy_is_bounded_and_avoids_restriction_codes():
     assert not retry.respect_retry_after_header
 
 
+def test_scraper_uses_system_ca_bundle(monkeypatch):
+    monkeypatch.delenv("REQUESTS_CA_BUNDLE", raising=False)
+    monkeypatch.delenv("CURL_CA_BUNDLE", raising=False)
+    scraper = Scraper()
+    assert scraper.session.verify
+
+
 def test_turkish_title_does_not_warn_and_last_page_stops(caplog):
     from bs4 import BeautifulSoup
     last = BeautifulSoup(fixture(), "html.parser")
